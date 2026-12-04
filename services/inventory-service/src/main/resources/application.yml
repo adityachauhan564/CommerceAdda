@@ -15,6 +15,13 @@ spring:
   flyway:
     enabled: true
 
+app:
+  jwt:
+    secret: ${JWT_SECRET:change_me_local_dev_secret_key_at_least_32_bytes_long}
+  inventory:
+    reservation-ttl-seconds: ${INVENTORY_RESERVATION_TTL_SECONDS:900}
+    expiry-interval-ms: ${INVENTORY_EXPIRY_INTERVAL_MS:30000}
+
 management:
   endpoints:
     web:

@@ -23,3 +23,12 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change_me_local_dev_secret_key_at_least_32_bytes_long}
+  clients:
+    catalog-url: ${CATALOG_SERVICE_URL:http://localhost:8082}
+    inventory-url: ${INVENTORY_SERVICE_URL:http://localhost:8084}
+    connect-timeout-ms: ${HTTP_CLIENT_CONNECT_TIMEOUT_MS:2000}
+    read-timeout-ms: ${HTTP_CLIENT_READ_TIMEOUT_MS:3000}

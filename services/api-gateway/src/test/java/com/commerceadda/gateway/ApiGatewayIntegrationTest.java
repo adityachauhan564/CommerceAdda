@@ -82,6 +82,8 @@ class ApiGatewayIntegrationTest {
         registry.add("spring.data.redis.port", () -> REDIS.getFirstMappedPort());
         registry.add("IDENTITY_SERVICE_URL", () -> stubUrl);
         registry.add("CATALOG_SERVICE_URL", () -> stubUrl);
+        registry.add("CART_SERVICE_URL", () -> stubUrl);
+        registry.add("INVENTORY_SERVICE_URL", () -> stubUrl);
         registry.add("ORDER_SERVICE_URL", () -> stubUrl);
         registry.add("app.jwt.secret", () -> JWT_SECRET);
         registry.add("AUTH_RATE_LIMIT_REPLENISH", () -> "1");
@@ -172,6 +174,37 @@ class ApiGatewayIntegrationTest {
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + opsToken)
                 .exchange()
                 .expectStatus().isForbidden();
+
+        // Public inventory availability reads succeed without JWT
+        webTestClient.get()
+                .uri("/api/v1/inventory/products/33333333-3333-3333-3333-333333330001")
+                .header(GatewayJwtAuthWebFilter.USER_ROLES_HEADER, "ADMIN")
+                .exchange()
+                .expectStatus().isOk();
+        assertThat(LAST_DOWNSTREAM_HEADERS.get()).doesNotContainKeys(GatewayJwtAuthWebFilter.USER_ROLES_HEADER);
+
+        webTestClient.get()
+                .uri("/api/v1/inventory/availability?productIds=33333333-3333-3333-3333-333333330001")
+                .exchange()
+                .expectStatus().isOk();
+
+        // Reservation mutation requires ADMIN, OPERATIONS, or SYSTEM role
+        webTestClient.post()
+                .uri("/api/v1/inventory/reservations")
+                .exchange()
+                .expectStatus().isUnauthorized();
+
+        webTestClient.post()
+                .uri("/api/v1/inventory/reservations")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + customerToken)
+                .exchange()
+                .expectStatus().isForbidden();
+
+        webTestClient.post()
+                .uri("/api/v1/inventory/reservations")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + opsToken)
+                .exchange()
+                .expectStatus().isOk();
 
         // CORS preflight allows configured React dev origin
         webTestClient.options()
