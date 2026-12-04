@@ -15,6 +15,10 @@ spring:
   flyway:
     enabled: true
 
+app:
+  jwt:
+    secret: ${JWT_SECRET:change_me_local_dev_secret_key_at_least_32_bytes_long}
+
 management:
   endpoints:
     web:

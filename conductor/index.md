@@ -10,3 +10,4 @@
 - [Track 2: UI/UX Design System Docs](./tracks/track2_design_system_20261204/index.md)
 - [Track 3: Monorepo & Infrastructure Bootstrap](./tracks/track3_monorepo_bootstrap_20261204/index.md)
 - [Track 4: Identity Service & API Gateway](./tracks/track4_identity_gateway_20261204/index.md)
+- [Track 5: Catalog Service](./tracks/track5_catalog_service_20261204/index.md)
