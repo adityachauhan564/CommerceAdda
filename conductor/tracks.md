@@ -9,7 +9,9 @@
 - [x] **Track 3: Monorepo & Infrastructure Bootstrap (Phase 3)**
   - Path: `./tracks/track3_monorepo_bootstrap_20261204/`
   - Branch: `feat/track-3-monorepo-bootstrap`
-- [ ] **Track 4: Identity Service & API Gateway (Phase 4)**
+- [x] **Track 4: Identity Service & API Gateway (Phase 4)**
+  - Path: `./tracks/track4_identity_gateway_20261204/`
+  - Branch: `feat/track-4-identity-gateway`
 - [ ] **Track 5: Catalog Service (Phase 5)**
 - [ ] **Track 6: Cart & Inventory Services (Phase 6)**
 - [ ] **Track 7: Order Service & Order Saga (Phase 7)**

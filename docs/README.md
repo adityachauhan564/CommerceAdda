@@ -39,3 +39,10 @@ Welcome to the **CommerceAdda** architecture and engineering documentation hub. 
 | Deliverable | Document |
 | :--- | :--- |
 | Local Development, Startup & Build Commands | [local-development.md](./local-development.md) |
+
+## Phase 4 Identity Service & API Gateway
+
+| Deliverable | Document |
+| :--- | :--- |
+| Authentication, Gateway Routing & Security Flow | [auth-and-security-flow.md](./auth-and-security-flow.md) |
+| Identity Service & API Gateway API Contract (`v1`) | [identity-api.md](../contracts/openapi/identity-api.md) |

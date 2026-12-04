@@ -1,3 +1,7 @@
+app:
+  jwt:
+    cookie-secure: false
+
 logging:
   level:
     com.commerceadda: DEBUG
