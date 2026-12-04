@@ -5,4 +5,6 @@
 - [Technology Stack](./tech-stack.md)
 - [Workflow & TDD Standards](./workflow.md)
 - [Tracks Registry](./tracks.md)
+- [Design Tokens](./design-tokens.md)
 - [Track 1: Architecture & Requirements Docs](./tracks/track1_architecture_docs_20261204/index.md)
+- [Track 2: UI/UX Design System Docs](./tracks/track2_design_system_20261204/index.md)

@@ -25,3 +25,11 @@ Welcome to the **CommerceAdda** architecture and engineering documentation hub. 
 | 17 | Deployment Architecture | [05-api-security-and-deployment.md](./05-api-security-and-deployment.md#3-deployment-architecture) |
 | 18 | Architecture Decision Records (ADRs) | [06-architecture-decision-records.md](./06-architecture-decision-records.md) |
 | — | Prioritized Implementation Roadmap | [07-implementation-roadmap.md](./07-implementation-roadmap.md) |
+
+## Phase 2 UI/UX Design System
+
+| Deliverable | Document |
+| :--- | :--- |
+| Design Tokens (Typography, Light/Dark HSL, Contrast) | [design-tokens.md](../conductor/design-tokens.md) |
+| UI/UX Design System & Component Standards | [design-system.md](./design-system.md) |
+| Routes, Pages & Portal Architecture | [routes-and-pages.md](./routes-and-pages.md) |

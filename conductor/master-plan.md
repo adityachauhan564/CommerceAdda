@@ -1,7 +1,7 @@
 # CommerceAdda Master Execution Plan
 
 - [x] **Track 1 (Phase 1):** Conductor governance setup & complete technical architecture documentation under `docs/` (PRD, FR/NFR, RBAC, C4/Microservices diagrams, bounded contexts, DB ownership, Sync/Async matrix, Saga & failure recovery, Kafka catalog, API/Security/Deployment, ADRs, roadmap).
-- [ ] **Track 2 (Phase 2):** UI/UX Design System (`conductor/design-tokens.md`, `docs/design-system.md`, `docs/routes-and-pages.md`) for Customer, Seller, and Admin portals.
+- [x] **Track 2 (Phase 2):** UI/UX Design System (`conductor/design-tokens.md`, `docs/design-system.md`, `docs/routes-and-pages.md`) for Customer, Seller, and Admin portals.
 - [ ] **Track 3 (Phase 3):** Monorepo & Infrastructure Bootstrap (`frontend/`, `services/`, `contracts/`, `infrastructure/`, `scripts/`, `.github/workflows/`, Docker Compose with PostgreSQL 16, Kafka KRaft, Redis 7, Prometheus, Grafana, `.env.example`, CI).
 - [ ] **Track 4 (Phase 4):** Identity Service (`identity-service`) & API Gateway (`api-gateway`) with `CUSTOMER`/`SELLER`/`ADMIN`/`OPERATIONS` roles, seller onboarding, addresses, hashed refresh token rotation/revocation, IDOR protection, rate limiting, correlation IDs, and RFC 7807 errors.
 - [ ] **Track 5 (Phase 5):** Catalog Service (`catalog-service`) with multi-seller products, categories, images, attributes, seller ownership checks, pagination/sorting/filtering/search, Flyway + seed data, and OpenAPI.
