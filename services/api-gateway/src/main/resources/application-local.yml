@@ -1,3 +1,4 @@
 logging:
   level:
     com.commerceadda: DEBUG
+    org.springframework.cloud.gateway: INFO

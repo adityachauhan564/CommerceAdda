@@ -4,6 +4,175 @@ server:
 spring:
   application:
     name: api-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cloud:
+    gateway:
+      routes:
+        - id: identity-auth
+          uri: ${IDENTITY_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/auth/**
+          filters:
+            - name: RedisRateLimit
+              args:
+                replenishRate: 5
+                burstCapacity: 10
+                requestedTokens: 1
+
+        - id: identity-service
+          uri: ${IDENTITY_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/users/**,/api/v1/sellers/**,/api/v1/admin/users/**,/api/v1/admin/sellers/**
+          filters:
+            - name: RedisRateLimit
+              args:
+                replenishRate: 30
+                burstCapacity: 60
+                requestedTokens: 1
+
+        - id: catalog-service
+          uri: ${CATALOG_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/v1/products/**,/api/v1/categories/**,/api/v1/seller/products/**,/api/v1/admin/products/**
+          filters:
+            - name: RedisRateLimit
+              args:
+                replenishRate: 60
+                burstCapacity: 120
+                requestedTokens: 1
+
+        - id: cart-service
+          uri: ${CART_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/v1/cart/**
+          filters:
+            - name: RedisRateLimit
+              args:
+                replenishRate: 40
+                burstCapacity: 80
+                requestedTokens: 1
+
+        - id: inventory-service
+          uri: ${INVENTORY_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/v1/inventory/**,/api/v1/seller/inventory/**
+          filters:
+            - name: RedisRateLimit
+              args:
+                replenishRate: 40
+                burstCapacity: 80
+                requestedTokens: 1
+
+        - id: order-service
+          uri: ${ORDER_SERVICE_URL:http://localhost:8085}
+          predicates:
+            - Path=/api/v1/orders/**,/api/v1/seller/orders/**,/api/v1/admin/orders/**
+          filters:
+            - name: RedisRateLimit
+              args:
+                replenishRate: 20
+                burstCapacity: 40
+                requestedTokens: 1
+
+        - id: payment-service
+          uri: ${PAYMENT_SERVICE_URL:http://localhost:8086}
+          predicates:
+            - Path=/api/v1/payments/**,/api/v1/webhooks/payments/**,/api/v1/admin/payments/**
+          filters:
+            - name: RedisRateLimit
+              args:
+                replenishRate: 20
+                burstCapacity: 40
+                requestedTokens: 1
+
+        - id: notification-service
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8087}
+          predicates:
+            - Path=/api/v1/notifications/**,/api/v1/admin/notifications/**
+          filters:
+            - name: RedisRateLimit
+              args:
+                replenishRate: 30
+                burstCapacity: 60
+                requestedTokens: 1
+
+        - id: identity-openapi
+          uri: ${IDENTITY_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/v3/api-docs/identity
+          filters:
+            - SetPath=/v3/api-docs
+
+        - id: catalog-openapi
+          uri: ${CATALOG_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/v3/api-docs/catalog
+          filters:
+            - SetPath=/v3/api-docs
+
+        - id: cart-openapi
+          uri: ${CART_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/v3/api-docs/cart
+          filters:
+            - SetPath=/v3/api-docs
+
+        - id: inventory-openapi
+          uri: ${INVENTORY_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/v3/api-docs/inventory
+          filters:
+            - SetPath=/v3/api-docs
+
+        - id: order-openapi
+          uri: ${ORDER_SERVICE_URL:http://localhost:8085}
+          predicates:
+            - Path=/v3/api-docs/order
+          filters:
+            - SetPath=/v3/api-docs
+
+        - id: payment-openapi
+          uri: ${PAYMENT_SERVICE_URL:http://localhost:8086}
+          predicates:
+            - Path=/v3/api-docs/payment
+          filters:
+            - SetPath=/v3/api-docs
+
+        - id: notification-openapi
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8087}
+          predicates:
+            - Path=/v3/api-docs/notification
+          filters:
+            - SetPath=/v3/api-docs
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change_me_local_dev_secret_key_at_least_32_bytes_long}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: identity-service
+        url: /v3/api-docs/identity
+      - name: catalog-service
+        url: /v3/api-docs/catalog
+      - name: cart-service
+        url: /v3/api-docs/cart
+      - name: inventory-service
+        url: /v3/api-docs/inventory
+      - name: order-service
+        url: /v3/api-docs/order
+      - name: payment-service
+        url: /v3/api-docs/payment
+      - name: notification-service
+        url: /v3/api-docs/notification
 
 management:
   endpoints:
