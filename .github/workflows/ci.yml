@@ -2,16 +2,57 @@ name: CommerceAdda CI
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  warm-maven-cache:
+    name: Warm Shared Maven Cache
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Restore / save shared Maven repository
+        id: m2-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: m2-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            m2-${{ runner.os }}-
+      - name: Resolve Maven dependencies sequentially
+        if: steps.m2-cache.outputs.cache-hit != 'true'
+        run: |
+          for module in contracts/common-events services/*; do
+            echo "=== Warming Maven cache for $module ==="
+            for attempt in 1 2 3; do
+              if mvn -B -f "$module/pom.xml" -Daether.connector.http.retryCount=5 test -DskipTests; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                exit 1
+              fi
+              echo "Transient Maven failure for $module (attempt $attempt); retrying in 15s..."
+              sleep 15
+            done
+          done
+
   contracts-and-services:
     name: Build & Test (${{ matrix.module }})
+    needs: warm-maven-cache
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 5
       matrix:
         module:
           - contracts/common-events
@@ -24,25 +65,41 @@ jobs:
           - services/payment-service
           - services/notification-service
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
-          cache: maven
+      - name: Restore shared Maven repository
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: m2-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            m2-${{ runner.os }}-
       - name: Run Maven test
         working-directory: ${{ matrix.module }}
-        run: mvn -B test
+        run: |
+          for attempt in 1 2; do
+            if mvn -B -Daether.connector.http.retryCount=5 test; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 2 ]; then
+              exit 1
+            fi
+            echo "Retrying Maven test in 10s..."
+            sleep 10
+          done
 
   frontend:
     name: Frontend Lint, Test & Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: 10
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: pnpm

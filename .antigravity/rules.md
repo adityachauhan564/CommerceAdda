@@ -16,3 +16,4 @@ When executing any CommerceAdda Conductor track:
 5. **Permission-Gated Git & Deployment:**
    - Never commit, push, open a PR, merge, or deploy AWS resources without explicit user permission.
    - Once a track is verified and committed locally on its feature branch, **STOP**, summarize what was built, and ask: *"Ready to push, open a PR, and merge into `main`?"*
+   - **CI & Merge Verification Gate:** After user permission to push/PR/merge, verify GitHub Actions CI passes cleanly on the PR before merging, merge into `main`, and verify `main`'s CI passes without any issue before proceeding to the next track.
