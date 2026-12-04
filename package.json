@@ -1,0 +1,10 @@
+{
+  "name": "commerceadda-monorepo",
+  "private": true,
+  "scripts": {
+    "dev:web": "pnpm --filter commerceadda-frontend dev",
+    "build:web": "pnpm --filter commerceadda-frontend build",
+    "lint:web": "pnpm --filter commerceadda-frontend lint",
+    "test:web": "pnpm --filter commerceadda-frontend test"
+  }
+}
