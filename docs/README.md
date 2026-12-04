@@ -46,3 +46,10 @@ Welcome to the **CommerceAdda** architecture and engineering documentation hub. 
 | :--- | :--- |
 | Authentication, Gateway Routing & Security Flow | [auth-and-security-flow.md](./auth-and-security-flow.md) |
 | Identity Service & API Gateway API Contract (`v1`) | [identity-api.md](../contracts/openapi/identity-api.md) |
+
+## Phase 5 Catalog Service
+
+| Deliverable | Document |
+| :--- | :--- |
+| Catalog Service Architecture & Sample API Usage | [catalog-service.md](./catalog-service.md) |
+| Catalog Service API Contract (`v1`) | [catalog-api.md](../contracts/openapi/catalog-api.md) |
