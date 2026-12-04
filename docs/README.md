@@ -33,3 +33,9 @@ Welcome to the **CommerceAdda** architecture and engineering documentation hub. 
 | Design Tokens (Typography, Light/Dark HSL, Contrast) | [design-tokens.md](../conductor/design-tokens.md) |
 | UI/UX Design System & Component Standards | [design-system.md](./design-system.md) |
 | Routes, Pages & Portal Architecture | [routes-and-pages.md](./routes-and-pages.md) |
+
+## Phase 3 Local Development & Monorepo
+
+| Deliverable | Document |
+| :--- | :--- |
+| Local Development, Startup & Build Commands | [local-development.md](./local-development.md) |
