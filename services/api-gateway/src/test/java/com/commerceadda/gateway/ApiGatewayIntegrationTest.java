@@ -84,6 +84,8 @@ class ApiGatewayIntegrationTest {
         registry.add("CATALOG_SERVICE_URL", () -> stubUrl);
         registry.add("ORDER_SERVICE_URL", () -> stubUrl);
         registry.add("app.jwt.secret", () -> JWT_SECRET);
+        registry.add("AUTH_RATE_LIMIT_REPLENISH", () -> "1");
+        registry.add("AUTH_RATE_LIMIT_BURST", () -> "3");
     }
 
     @Test
@@ -196,7 +198,7 @@ class ApiGatewayIntegrationTest {
     @Test
     void enforcesRedisRateLimitingWithRfc7807TooManyRequests() {
         boolean observedRateLimit = false;
-        for (int i = 0; i < 15; i++) {
+        for (int i = 0; i < 10; i++) {
             var result = webTestClient.post()
                     .uri("/api/v1/auth/login")
                     .header("X-Forwarded-For", "198.51.100.250")

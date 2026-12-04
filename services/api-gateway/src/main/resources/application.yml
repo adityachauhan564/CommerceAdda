@@ -18,8 +18,8 @@ spring:
           filters:
             - name: RedisRateLimit
               args:
-                replenishRate: 5
-                burstCapacity: 10
+                replenishRate: ${AUTH_RATE_LIMIT_REPLENISH:5}
+                burstCapacity: ${AUTH_RATE_LIMIT_BURST:10}
                 requestedTokens: 1
 
         - id: identity-service

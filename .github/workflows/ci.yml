@@ -26,13 +26,14 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.m2/repository
-          key: m2-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          key: m2-v2-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
-            m2-${{ runner.os }}-
-      - name: Resolve Maven dependencies sequentially
+            m2-v2-${{ runner.os }}-
+      - name: Warm Surefire provider and module dependencies sequentially
         if: steps.m2-cache.outputs.cache-hit != 'true'
         run: |
-          for module in contracts/common-events services/*; do
+          mvn -B -f contracts/common-events/pom.xml -Daether.connector.http.retryCount=5 test
+          for module in services/*; do
             echo "=== Warming Maven cache for $module ==="
             for attempt in 1 2 3; do
               if mvn -B -f "$module/pom.xml" -Daether.connector.http.retryCount=5 test -DskipTests; then
@@ -74,22 +75,12 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ~/.m2/repository
-          key: m2-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          key: m2-v2-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
-            m2-${{ runner.os }}-
+            m2-v2-${{ runner.os }}-
       - name: Run Maven test
         working-directory: ${{ matrix.module }}
-        run: |
-          for attempt in 1 2; do
-            if mvn -B -Daether.connector.http.retryCount=5 test; then
-              exit 0
-            fi
-            if [ "$attempt" -eq 2 ]; then
-              exit 1
-            fi
-            echo "Retrying Maven test in 10s..."
-            sleep 10
-          done
+        run: mvn -B -o test
 
   frontend:
     name: Frontend Lint, Test & Build
