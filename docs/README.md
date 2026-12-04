@@ -53,3 +53,10 @@ Welcome to the **CommerceAdda** architecture and engineering documentation hub. 
 | :--- | :--- |
 | Catalog Service Architecture & Sample API Usage | [catalog-service.md](./catalog-service.md) |
 | Catalog Service API Contract (`v1`) | [catalog-api.md](../contracts/openapi/catalog-api.md) |
+
+## Phase 6 Cart & Inventory Services
+
+| Deliverable | Document |
+| :--- | :--- |
+| Cart & Inventory Architecture & Concurrency Guide | [cart-and-inventory.md](./cart-and-inventory.md) |
+| Cart & Inventory API Contracts (`v1`) | [cart-inventory-api.md](../contracts/openapi/cart-inventory-api.md) |

@@ -72,8 +72,12 @@ public class SecurityConfig {
                         ).permitAll()
                         .pathMatchers(HttpMethod.GET,
                                 "/api/v1/products/**",
-                                "/api/v1/categories/**"
+                                "/api/v1/categories/**",
+                                "/api/v1/inventory/products/**",
+                                "/api/v1/inventory/availability",
+                                "/api/v1/inventory/availability/**"
                         ).permitAll()
+                        .pathMatchers("/api/v1/inventory/reservations/**").hasAnyRole("ADMIN", "OPERATIONS", "SYSTEM")
                         .pathMatchers("/api/v1/admin/users/**").hasRole("ADMIN")
                         .pathMatchers("/api/v1/admin/**").hasAnyRole("ADMIN", "OPERATIONS")
                         .pathMatchers("/api/v1/seller/**").hasRole("SELLER")

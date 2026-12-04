@@ -15,7 +15,9 @@
 - [x] **Track 5: Catalog Service (Phase 5)**
   - Path: `./tracks/track5_catalog_service_20261204/`
   - Branch: `feat/track-5-catalog-service`
-- [ ] **Track 6: Cart & Inventory Services (Phase 6)**
+- [x] **Track 6: Cart & Inventory Services (Phase 6)**
+  - Path: `./tracks/track6_cart_inventory_20261204/`
+  - Branch: `feat/track-6-cart-inventory`
 - [ ] **Track 7: Order Service & Order Saga (Phase 7)**
 - [ ] **Track 8: Payment Service (Phase 8)**
 - [ ] **Track 9: Kafka Event-Driven Architecture (Phase 9)**
