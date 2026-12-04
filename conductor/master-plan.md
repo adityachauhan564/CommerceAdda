@@ -1,5 +1,7 @@
 # CommerceAdda Master Execution Plan
 
+> **Mandatory Track Transition Gate:** Proceed to the next track **only after** the current track's PR passes GitHub Actions CI cleanly, is merged into `main` without any issues, and `main`'s post-merge CI check is verified green.
+
 - [x] **Track 1 (Phase 1):** Conductor governance setup & complete technical architecture documentation under `docs/` (PRD, FR/NFR, RBAC, C4/Microservices diagrams, bounded contexts, DB ownership, Sync/Async matrix, Saga & failure recovery, Kafka catalog, API/Security/Deployment, ADRs, roadmap).
 - [x] **Track 2 (Phase 2):** UI/UX Design System (`conductor/design-tokens.md`, `docs/design-system.md`, `docs/routes-and-pages.md`) for Customer, Seller, and Admin portals.
 - [x] **Track 3 (Phase 3):** Monorepo & Infrastructure Bootstrap (`frontend/`, `services/`, `contracts/`, `infrastructure/`, `scripts/`, `.github/workflows/`, Docker Compose with PostgreSQL 16, Kafka KRaft, Redis 7, Prometheus, Grafana, `.env.example`, CI).

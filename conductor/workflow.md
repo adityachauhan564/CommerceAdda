@@ -13,3 +13,4 @@
 3. Execute tasks in `plan.md`, marking `[x]` upon verification.
 4. Run self-verification gates (`rg -i commercehub`, `mvn test`, `pnpm lint/test/build`).
 5. Commit on feature branch, mark track `[x]`, and request user review before pushing/merging.
+6. After user approval to push and open a PR, verify GitHub Actions CI passes cleanly on the PR, merge into `main`, and verify `main` CI passes without any issue before proceeding to the next track.
