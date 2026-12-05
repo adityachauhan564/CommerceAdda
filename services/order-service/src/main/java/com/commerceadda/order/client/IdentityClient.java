@@ -1,8 +1,10 @@
 package com.commerceadda.order.client;
 
 import com.commerceadda.order.exception.ApiException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
@@ -17,19 +19,32 @@ public class IdentityClient {
     private static final ParameterizedTypeReference<List<AddressSnapshot>> ADDRESS_LIST_TYPE =
             new ParameterizedTypeReference<>() {};
 
-    private final RestClient identityRestClient;
+    private static final String CB_INSTANCE = "identityService";
 
-    public IdentityClient(@Qualifier("identityRestClient") RestClient identityRestClient) {
+    private final RestClient identityRestClient;
+    private final ResilientClientExecutor resilientExecutor;
+
+    @Autowired
+    public IdentityClient(
+            @Qualifier("identityRestClient") RestClient identityRestClient,
+            ResilientClientExecutor resilientExecutor
+    ) {
         this.identityRestClient = identityRestClient;
+        this.resilientExecutor = resilientExecutor;
+    }
+
+    public IdentityClient(RestClient identityRestClient) {
+        this(identityRestClient, new ResilientClientExecutor());
     }
 
     public AddressSnapshot getUserAddress(UUID addressId, String authorizationHeader) {
         try {
-            List<AddressSnapshot> addresses = identityRestClient.get()
-                    .uri("/api/v1/users/me/addresses")
-                    .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
-                    .retrieve()
-                    .body(ADDRESS_LIST_TYPE);
+            List<AddressSnapshot> addresses = resilientExecutor.executeRead(CB_INSTANCE, () ->
+                    identityRestClient.get()
+                            .uri("/api/v1/users/me/addresses")
+                            .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
+                            .retrieve()
+                            .body(ADDRESS_LIST_TYPE));
             if (addresses == null) {
                 throw new ApiException(HttpStatus.NOT_FOUND, "Shipping address not found: " + addressId);
             }
@@ -39,7 +54,7 @@ public class IdentityClient {
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Shipping address not found: " + addressId));
         } catch (ApiException ex) {
             throw ex;
-        } catch (RestClientException ex) {
+        } catch (CallNotPermittedException | RestClientException ex) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Identity service is currently unavailable");
         }
     }

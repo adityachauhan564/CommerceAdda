@@ -8,6 +8,9 @@ import com.commerceadda.catalog.web.dto.CatalogDtos.CategoryResponse;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +25,7 @@ public class CategoryService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "categories", key = "'active'")
     public List<CategoryResponse> listActiveCategories() {
         return categoryRepository.findAllByActiveTrueOrderByNameAsc().stream()
                 .map(this::toResponse)
@@ -36,6 +40,7 @@ public class CategoryService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "categoryBySlug", key = "#slug.trim().toLowerCase(T(java.util.Locale).ROOT)")
     public CategoryResponse getActiveBySlug(String slug) {
         CategoryEntity category = categoryRepository.findBySlugIgnoreCase(slug.trim())
                 .filter(CategoryEntity::isActive)
@@ -44,6 +49,11 @@ public class CategoryService {
     }
 
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "categories", allEntries = true),
+            @CacheEvict(cacheNames = "categoryBySlug", allEntries = true),
+            @CacheEvict(cacheNames = "productBySlug", allEntries = true)
+    })
     public CategoryResponse createCategory(CategoryRequest request) {
         String normalizedSlug = request.slug().trim().toLowerCase(Locale.ROOT);
         if (categoryRepository.existsBySlugIgnoreCase(normalizedSlug)) {
@@ -56,6 +66,11 @@ public class CategoryService {
     }
 
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "categories", allEntries = true),
+            @CacheEvict(cacheNames = "categoryBySlug", allEntries = true),
+            @CacheEvict(cacheNames = "productBySlug", allEntries = true)
+    })
     public CategoryResponse updateCategory(UUID categoryId, CategoryRequest request) {
         CategoryEntity entity = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Category not found"));
@@ -74,6 +89,11 @@ public class CategoryService {
     }
 
     @Transactional
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "categories", allEntries = true),
+            @CacheEvict(cacheNames = "categoryBySlug", allEntries = true),
+            @CacheEvict(cacheNames = "productBySlug", allEntries = true)
+    })
     public void deleteCategory(UUID categoryId) {
         CategoryEntity entity = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Category not found"));

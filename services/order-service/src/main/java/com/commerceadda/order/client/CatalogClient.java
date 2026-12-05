@@ -1,6 +1,7 @@
 package com.commerceadda.order.client;
 
 import com.commerceadda.order.exception.ApiException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -8,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
@@ -21,10 +23,22 @@ public class CatalogClient {
     private static final ParameterizedTypeReference<List<ProductSnapshot>> PRODUCT_LIST_TYPE =
             new ParameterizedTypeReference<>() {};
 
-    private final RestClient catalogRestClient;
+    private static final String CB_INSTANCE = "catalogService";
 
-    public CatalogClient(@Qualifier("catalogRestClient") RestClient catalogRestClient) {
+    private final RestClient catalogRestClient;
+    private final ResilientClientExecutor resilientExecutor;
+
+    @Autowired
+    public CatalogClient(
+            @Qualifier("catalogRestClient") RestClient catalogRestClient,
+            ResilientClientExecutor resilientExecutor
+    ) {
         this.catalogRestClient = catalogRestClient;
+        this.resilientExecutor = resilientExecutor;
+    }
+
+    public CatalogClient(RestClient catalogRestClient) {
+        this(catalogRestClient, new ResilientClientExecutor());
     }
 
     public Map<UUID, ProductSnapshot> getActiveProductsBatch(Collection<UUID> productIds) {
@@ -33,10 +47,11 @@ public class CatalogClient {
         }
         String idsParam = productIds.stream().distinct().map(UUID::toString).collect(Collectors.joining(","));
         try {
-            List<ProductSnapshot> products = catalogRestClient.get()
-                    .uri(uriBuilder -> uriBuilder.path("/api/v1/products/batch").queryParam("ids", idsParam).build())
-                    .retrieve()
-                    .body(PRODUCT_LIST_TYPE);
+            List<ProductSnapshot> products = resilientExecutor.executeRead(CB_INSTANCE, () ->
+                    catalogRestClient.get()
+                            .uri(uriBuilder -> uriBuilder.path("/api/v1/products/batch").queryParam("ids", idsParam).build())
+                            .retrieve()
+                            .body(PRODUCT_LIST_TYPE));
             if (products == null) {
                 return Map.of();
             }
@@ -47,7 +62,7 @@ public class CatalogClient {
                 }
             }
             return result;
-        } catch (RestClientException ex) {
+        } catch (CallNotPermittedException | RestClientException ex) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Catalog service is currently unavailable");
         }
     }

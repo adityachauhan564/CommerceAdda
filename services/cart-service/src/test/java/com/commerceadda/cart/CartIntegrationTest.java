@@ -3,6 +3,8 @@ package com.commerceadda.cart;
 import com.commerceadda.cart.web.CorrelationIdFilter;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import io.jsonwebtoken.Jwts;
@@ -72,6 +74,9 @@ class CartIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private CircuitBreakerRegistry circuitBreakerRegistry;
+
     private final HttpClient httpClient = HttpClient.newHttpClient();
 
     @BeforeAll
@@ -105,6 +110,7 @@ class CartIntegrationTest {
 
     @BeforeEach
     void resetStubState() {
+        circuitBreakerRegistry.getAllCircuitBreakers().forEach(CircuitBreaker::reset);
         CATALOG_DELAY_MS.set(0);
         LAST_CATALOG_CORR_ID.set(null);
         LAST_INVENTORY_CORR_ID.set(null);
