@@ -1,0 +1,65 @@
+groups:
+  - name: commerceadda-reliability-alerts
+    rules:
+      - alert: ServiceDown
+        expr: up{application="CommerceAdda"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CommerceAdda instance {{ $labels.instance }} is down"
+          description: "Prometheus failed to scrape {{ $labels.instance }} for more than 1 minute."
+
+      - alert: HighHttp5xxErrorRate
+        expr: |
+          (
+            sum by (instance) (rate(http_server_requests_seconds_count{application="CommerceAdda",status=~"5.."}[5m]))
+            /
+            clamp_min(sum by (instance) (rate(http_server_requests_seconds_count{application="CommerceAdda"}[5m])), 0.001)
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High 5xx error rate on {{ $labels.instance }}"
+          description: "5xx rate exceeded 5% over the last 5 minutes."
+
+      - alert: HighHttpLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le, instance) (rate(http_server_requests_seconds_bucket{application="CommerceAdda"}[5m]))
+          ) > 1.0
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High P95 latency on {{ $labels.instance }}"
+          description: "95th percentile HTTP request latency exceeded 1.0s for 3 minutes."
+
+      - alert: CircuitBreakerOpen
+        expr: resilience4j_circuitbreaker_state{state="open"} == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Resilience4j circuit breaker {{ $labels.name }} is OPEN"
+          description: "Downstream dependency {{ $labels.name }} tripped circuit breaker protection."
+
+      - alert: HikariPoolWaitingThreads
+        expr: hikaricp_connections_pending > 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HikariCP connection starvation in {{ $labels.pool }}"
+          description: "More than 5 threads are waiting for a database connection in {{ $labels.pool }}."
+
+      - alert: KafkaConsumerLagHigh
+        expr: kafka_consumer_fetch_manager_records_lag_max > 100
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kafka consumer lag elevated on {{ $labels.client_id }}"
+          description: "Consumer lag exceeded 100 messages for 3 minutes."

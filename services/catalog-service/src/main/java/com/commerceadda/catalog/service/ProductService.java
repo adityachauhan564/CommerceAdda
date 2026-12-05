@@ -25,6 +25,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -74,6 +76,7 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "productBySlug", key = "#slug.trim().toLowerCase(T(java.util.Locale).ROOT)")
     public ProductResponse getActiveProductBySlug(String slug) {
         ProductEntity product = productRepository.findBySlugIgnoreCaseAndActiveTrue(slug.trim())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found"));
@@ -112,6 +115,7 @@ public class ProductService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "productBySlug", allEntries = true)
     public ProductResponse createProduct(UUID sellerId, ProductUpsertRequest request) {
         requireApprovedSellerId(sellerId);
 
@@ -131,6 +135,7 @@ public class ProductService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "productBySlug", allEntries = true)
     public ProductResponse updateProduct(UUID sellerId, UUID productId, ProductUpsertRequest request) {
         ProductEntity product = findOwnedProduct(sellerId, productId);
 
@@ -150,6 +155,7 @@ public class ProductService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "productBySlug", allEntries = true)
     public ProductResponse setSellerProductActive(UUID sellerId, UUID productId, boolean active) {
         ProductEntity product = findOwnedProduct(sellerId, productId);
         product.setActive(active);
@@ -157,6 +163,7 @@ public class ProductService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "productBySlug", allEntries = true)
     public ProductResponse addSellerProductImage(UUID sellerId, UUID productId, ProductImageInput input) {
         ProductEntity product = findOwnedProduct(sellerId, productId);
         if (input.primary()) {
@@ -173,6 +180,7 @@ public class ProductService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "productBySlug", allEntries = true)
     public ProductResponse deleteSellerProductImage(UUID sellerId, UUID productId, UUID imageId) {
         ProductEntity product = findOwnedProduct(sellerId, productId);
         boolean removed = product.getImages().removeIf(img -> imageId.equals(img.getId()));
@@ -183,6 +191,7 @@ public class ProductService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "productBySlug", allEntries = true)
     public ProductResponse replaceSellerProductAttributes(
             UUID sellerId,
             UUID productId,
@@ -208,6 +217,7 @@ public class ProductService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "productBySlug", allEntries = true)
     public ProductResponse updateProductStatusByAdmin(UUID productId, boolean active) {
         ProductEntity product = productRepository.findById(productId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found"));

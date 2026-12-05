@@ -8,6 +8,14 @@ spring:
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/order_db
     username: ${POSTGRES_USER:commerceadda}
     password: ${POSTGRES_PASSWORD:}
+    hikari:
+      pool-name: order-hikari
+      maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:25}
+      minimum-idle: ${HIKARI_MIN_IDLE:5}
+      connection-timeout: ${HIKARI_CONNECTION_TIMEOUT_MS:3000}
+      idle-timeout: ${HIKARI_IDLE_TIMEOUT_MS:300000}
+      max-lifetime: ${HIKARI_MAX_LIFETIME_MS:1200000}
+      leak-detection-threshold: ${HIKARI_LEAK_DETECTION_MS:10000}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -37,10 +45,69 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,prometheus
+        include: health,info,prometheus,metrics,circuitbreakers,retries
   endpoint:
     health:
       show-details: when_authorized
+  health:
+    circuitbreakers:
+      enabled: true
+  tracing:
+    enabled: ${OTEL_TRACING_ENABLED:true}
+    sampling:
+      probability: ${OTEL_SAMPLING_PROBABILITY:1.0}
+    export:
+      enabled: ${OTEL_EXPORTER_ENABLED:false}
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{correlationId:-}]"
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 15s
+        permittedNumberOfCallsInHalfOpenState: 3
+        registerHealthIndicator: true
+        ignoreExceptions:
+          - com.commerceadda.order.exception.ApiException
+          - org.springframework.web.client.HttpClientErrorException
+    instances:
+      catalogService:
+        baseConfig: default
+      cartService:
+        baseConfig: default
+      identityService:
+        baseConfig: default
+      inventoryService:
+        baseConfig: default
+      paymentService:
+        baseConfig: default
+  retry:
+    configs:
+      readOnlyRetry:
+        maxAttempts: 3
+        waitDuration: 150ms
+        retryExceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+    instances:
+      catalogService:
+        baseConfig: readOnlyRetry
+      cartService:
+        baseConfig: readOnlyRetry
+      identityService:
+        baseConfig: readOnlyRetry
+      paymentService:
+        baseConfig: readOnlyRetry
 
 app:
   jwt:

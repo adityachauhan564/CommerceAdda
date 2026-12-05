@@ -1,12 +1,14 @@
 package com.commerceadda.cart.client;
 
 import com.commerceadda.cart.exception.ApiException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
@@ -19,28 +21,40 @@ import org.springframework.web.client.RestClientResponseException;
 @Component
 public class InventoryClient {
 
+    private static final String CB_INSTANCE = "inventoryService";
     private static final ParameterizedTypeReference<List<InventorySnapshot>> AVAILABILITY_LIST_TYPE =
             new ParameterizedTypeReference<>() {};
 
     private final RestClient inventoryRestClient;
+    private final ResilientClientExecutor resilientExecutor;
 
-    public InventoryClient(@Qualifier("inventoryRestClient") RestClient inventoryRestClient) {
+    @Autowired
+    public InventoryClient(
+            @Qualifier("inventoryRestClient") RestClient inventoryRestClient,
+            ResilientClientExecutor resilientExecutor
+    ) {
         this.inventoryRestClient = inventoryRestClient;
+        this.resilientExecutor = resilientExecutor;
+    }
+
+    public InventoryClient(RestClient inventoryRestClient) {
+        this(inventoryRestClient, new ResilientClientExecutor());
     }
 
     public InventorySnapshot getAvailability(UUID productId) {
         try {
-            InventorySnapshot snapshot = inventoryRestClient.get()
-                    .uri("/api/v1/inventory/products/{productId}", productId)
-                    .retrieve()
-                    .body(InventorySnapshot.class);
+            InventorySnapshot snapshot = resilientExecutor.executeRead(CB_INSTANCE, () ->
+                    inventoryRestClient.get()
+                            .uri("/api/v1/inventory/products/{productId}", productId)
+                            .retrieve()
+                            .body(InventorySnapshot.class));
             if (snapshot == null) {
                 return new InventorySnapshot(productId, null, null, 0, 0, false);
             }
             return snapshot;
         } catch (HttpClientErrorException.NotFound ex) {
             return new InventorySnapshot(productId, null, null, 0, 0, false);
-        } catch (RestClientResponseException | ResourceAccessException ex) {
+        } catch (CallNotPermittedException | RestClientResponseException | ResourceAccessException ex) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Inventory service is currently unavailable");
         }
     }
@@ -51,12 +65,13 @@ public class InventoryClient {
         }
         String idsParam = productIds.stream().distinct().map(UUID::toString).collect(Collectors.joining(","));
         try {
-            List<InventorySnapshot> items = inventoryRestClient.get()
-                    .uri(uriBuilder -> uriBuilder.path("/api/v1/inventory/availability")
-                            .queryParam("productIds", idsParam)
-                            .build())
-                    .retrieve()
-                    .body(AVAILABILITY_LIST_TYPE);
+            List<InventorySnapshot> items = resilientExecutor.executeRead(CB_INSTANCE, () ->
+                    inventoryRestClient.get()
+                            .uri(uriBuilder -> uriBuilder.path("/api/v1/inventory/availability")
+                                    .queryParam("productIds", idsParam)
+                                    .build())
+                            .retrieve()
+                            .body(AVAILABILITY_LIST_TYPE));
             if (items == null) {
                 return Map.of();
             }
@@ -65,7 +80,7 @@ public class InventoryClient {
                 result.put(item.productId(), item);
             }
             return result;
-        } catch (RestClientResponseException | ResourceAccessException ex) {
+        } catch (CallNotPermittedException | RestClientResponseException | ResourceAccessException ex) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Inventory service is currently unavailable");
         }
     }

@@ -93,3 +93,10 @@ Welcome to the **CommerceAdda** architecture and engineering documentation hub. 
 | Deliverable | Document |
 | :--- | :--- |
 | Multi-Portal Frontend Architecture, Auth & Design Token Guide | [frontend-guide.md](./frontend-guide.md) |
+
+## Phase 12 Reliability & Production Readiness
+
+| Deliverable | Document |
+| :--- | :--- |
+| Reliability, Resilience4j, Caching, Observability & Verification Report | [reliability-report.md](./reliability-report.md) |
+| Load & Rate-Limit Scripts (`k6`) | [scripts/load/README.md](../scripts/load/README.md) |

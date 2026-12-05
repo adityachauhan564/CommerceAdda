@@ -4,6 +4,8 @@ import com.commerceadda.order.service.OrderSagaOrchestrator;
 import com.commerceadda.order.web.CorrelationIdFilter;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import io.jsonwebtoken.Jwts;
@@ -84,6 +86,9 @@ class OrderIntegrationTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private CircuitBreakerRegistry circuitBreakerRegistry;
+
     private final HttpClient httpClient = HttpClient.newHttpClient();
 
     @BeforeAll
@@ -115,6 +120,7 @@ class OrderIntegrationTest {
 
     @BeforeEach
     void resetStubs() {
+        circuitBreakerRegistry.getAllCircuitBreakers().forEach(CircuitBreaker::reset);
         CATALOG_PRODUCTS.clear();
         RECONCILE_PAYMENT_STATUS.clear();
         PAYMENT_MODE.set("SUCCEEDED");
