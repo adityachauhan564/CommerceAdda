@@ -13,3 +13,4 @@
 - [Track 5: Catalog Service](./tracks/track5_catalog_service_20261204/index.md)
 - [Track 6: Cart & Inventory Services](./tracks/track6_cart_inventory_20261204/index.md)
 - [Track 7: Order Service & Orchestrated Saga](./tracks/track7_order_saga_20261205/index.md)
+- [Track 8: Payment Service](./tracks/track8_payment_service_20261205/index.md)

@@ -23,3 +23,12 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change_me_local_dev_secret_key_at_least_32_bytes_long}
+  payment:
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET:commerceadda_dev_webhook_secret_key_32bytes}
+    reconciliation-delay-seconds: ${PAYMENT_RECONCILIATION_DELAY_SECONDS:30}
+    reconciliation-interval-ms: ${PAYMENT_RECONCILIATION_INTERVAL_MS:30000}
+    max-reconciliation-attempts: ${PAYMENT_MAX_RECONCILIATION_ATTEMPTS:10}
