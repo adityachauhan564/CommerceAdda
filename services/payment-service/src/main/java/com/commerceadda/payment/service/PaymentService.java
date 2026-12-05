@@ -1,5 +1,10 @@
 package com.commerceadda.payment.service;
 
+import com.commerceadda.contracts.events.EventTypes;
+import com.commerceadda.contracts.events.KafkaTopics;
+import com.commerceadda.contracts.events.MarketplaceEvents.PaymentFailedPayload;
+import com.commerceadda.contracts.events.MarketplaceEvents.PaymentRefundedPayload;
+import com.commerceadda.contracts.events.MarketplaceEvents.PaymentSucceededPayload;
 import com.commerceadda.payment.config.PaymentProperties;
 import com.commerceadda.payment.domain.AttemptType;
 import com.commerceadda.payment.domain.OutboxEventEntity;
@@ -187,13 +192,13 @@ public class PaymentService {
                     charge.providerReference(), charge.responseCode(), charge.message());
 
             if (charge.status() == PaymentStatus.SUCCEEDED) {
-                appendOutbox(saved.getId(), "payment.succeeded", correlationId,
-                        Map.of("paymentId", saved.getId(), "orderId", saved.getOrderId(),
-                                "providerReference", charge.providerReference()));
+                appendOutbox(saved.getId(), saved.getOrderId(), EventTypes.PAYMENT_SUCCEEDED, correlationId,
+                        new PaymentSucceededPayload(saved.getId(), saved.getOrderId(), saved.getUserId(),
+                                charge.providerReference(), saved.getAmount(), saved.getCurrency()));
             } else if (charge.status() == PaymentStatus.FAILED) {
-                appendOutbox(saved.getId(), "payment.failed", correlationId,
-                        Map.of("paymentId", saved.getId(), "orderId", saved.getOrderId(),
-                                "reason", charge.message()));
+                appendOutbox(saved.getId(), saved.getOrderId(), EventTypes.PAYMENT_FAILED, correlationId,
+                        new PaymentFailedPayload(saved.getId(), saved.getOrderId(), saved.getUserId(),
+                                charge.message()));
             }
             return toResponse(saved);
         });
@@ -241,9 +246,9 @@ public class PaymentService {
             int nextAttempt = attemptRepository.countByPaymentId(paymentId) + 1;
             recordAttempt(paymentId, nextAttempt, AttemptType.REFUND, PaymentStatus.REFUNDED,
                     refundRef, "REFUND_CAPTURED", normalizedReason);
-            appendOutbox(paymentId, "payment.refunded", correlationId,
-                    Map.of("paymentId", paymentId, "orderId", saved.getOrderId(),
-                            "refundReference", refundRef, "reason", normalizedReason));
+            appendOutbox(paymentId, saved.getOrderId(), EventTypes.PAYMENT_REFUNDED, correlationId,
+                    new PaymentRefundedPayload(paymentId, saved.getOrderId(), saved.getUserId(),
+                            refundRef, normalizedReason));
             return toResponse(saved);
         });
     }
@@ -341,16 +346,16 @@ public class PaymentService {
                 entity.setStatus(PaymentStatus.SUCCEEDED);
                 entity.setFailureReason(null);
                 entity.setNextReconciliationAt(null);
-                appendOutbox(entity.getId(), "payment.succeeded", correlationId,
-                        Map.of("paymentId", entity.getId(), "orderId", entity.getOrderId(),
-                                "providerReference", entity.getProviderReference()));
+                appendOutbox(entity.getId(), entity.getOrderId(), EventTypes.PAYMENT_SUCCEEDED, correlationId,
+                        new PaymentSucceededPayload(entity.getId(), entity.getOrderId(), entity.getUserId(),
+                                entity.getProviderReference(), entity.getAmount(), entity.getCurrency()));
             } else if (probe.status() == PaymentStatus.FAILED) {
                 entity.setStatus(PaymentStatus.FAILED);
                 entity.setFailureReason(probe.message());
                 entity.setNextReconciliationAt(null);
-                appendOutbox(entity.getId(), "payment.failed", correlationId,
-                        Map.of("paymentId", entity.getId(), "orderId", entity.getOrderId(),
-                                "reason", probe.message()));
+                appendOutbox(entity.getId(), entity.getOrderId(), EventTypes.PAYMENT_FAILED, correlationId,
+                        new PaymentFailedPayload(entity.getId(), entity.getOrderId(), entity.getUserId(),
+                                probe.message()));
             } else {
                 long delaySec = Math.max(1L, properties.reconciliationDelaySeconds());
                 long multiplier = 1L << Math.min(attemptsCount, 4);
@@ -415,19 +420,20 @@ public class PaymentService {
         if (target == PaymentStatus.SUCCEEDED) {
             payment.setFailureReason(null);
             payment.setNextReconciliationAt(null);
-            appendOutbox(payment.getId(), "payment.succeeded", correlationId,
-                    Map.of("paymentId", payment.getId(), "orderId", payment.getOrderId(),
-                            "providerReference", payment.getProviderReference() != null ? payment.getProviderReference() : ""));
+            appendOutbox(payment.getId(), payment.getOrderId(), EventTypes.PAYMENT_SUCCEEDED, correlationId,
+                    new PaymentSucceededPayload(payment.getId(), payment.getOrderId(), payment.getUserId(),
+                            payment.getProviderReference(), payment.getAmount(), payment.getCurrency()));
         } else if (target == PaymentStatus.FAILED) {
             String reason = payload.failureReason() != null ? payload.failureReason() : "Provider webhook reported failure";
             payment.setFailureReason(reason);
             payment.setNextReconciliationAt(null);
-            appendOutbox(payment.getId(), "payment.failed", correlationId,
-                    Map.of("paymentId", payment.getId(), "orderId", payment.getOrderId(), "reason", reason));
+            appendOutbox(payment.getId(), payment.getOrderId(), EventTypes.PAYMENT_FAILED, correlationId,
+                    new PaymentFailedPayload(payment.getId(), payment.getOrderId(), payment.getUserId(), reason));
         } else if (target == PaymentStatus.REFUNDED) {
             payment.setRefundedAt(Instant.now());
-            appendOutbox(payment.getId(), "payment.refunded", correlationId,
-                    Map.of("paymentId", payment.getId(), "orderId", payment.getOrderId()));
+            appendOutbox(payment.getId(), payment.getOrderId(), EventTypes.PAYMENT_REFUNDED, correlationId,
+                    new PaymentRefundedPayload(payment.getId(), payment.getOrderId(), payment.getUserId(),
+                            payment.getRefundReference(), "Webhook refund confirmation"));
         }
 
         PaymentEntity saved = paymentRepository.saveAndFlush(payment);
@@ -535,12 +541,20 @@ public class PaymentService {
         attemptRepository.save(attempt);
     }
 
-    private void appendOutbox(UUID aggregateId, String eventType, String correlationId, Object payload) {
+    private void appendOutbox(
+            UUID aggregateId,
+            UUID orderId,
+            String eventType,
+            String correlationId,
+            Object payload
+    ) {
         OutboxEventEntity outbox = new OutboxEventEntity();
         outbox.setId(UUID.randomUUID());
         outbox.setAggregateType("PAYMENT");
         outbox.setAggregateId(aggregateId);
         outbox.setEventType(eventType);
+        outbox.setTopic(KafkaTopics.topicForEventType(eventType));
+        outbox.setPartitionKey(orderId.toString());
         outbox.setCorrelationId(correlationId);
         outbox.setStatus(OutboxStatus.PENDING);
         try {

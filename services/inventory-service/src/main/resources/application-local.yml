@@ -1,3 +1,12 @@
 logging:
   level:
     com.commerceadda: DEBUG
+
+spring:
+  kafka:
+    listener:
+      auto-startup: ${KAFKA_ENABLED:true}
+
+app:
+  kafka:
+    enabled: ${KAFKA_ENABLED:true}
