@@ -100,3 +100,10 @@ Welcome to the **CommerceAdda** architecture and engineering documentation hub. 
 | :--- | :--- |
 | Reliability, Resilience4j, Caching, Observability & Verification Report | [reliability-report.md](./reliability-report.md) |
 | Load & Rate-Limit Scripts (`k6`) | [scripts/load/README.md](../scripts/load/README.md) |
+
+## Phase 13 AWS Deployment Preparation
+
+| Deliverable | Document |
+| :--- | :--- |
+| AWS Deployment Architecture, OIDC CI/CD, Runbook & Cost Drivers | [aws-deployment.md](./aws-deployment.md) |
+| Modular Terraform IaC (`ECS`, `ALB`, `ECR`, `RDS`, `ElastiCache`, `MSK`, `CloudFront`, `ACM`) | [infrastructure/terraform/](../infrastructure/terraform/versions.tf) |

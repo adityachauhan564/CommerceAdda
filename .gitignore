@@ -29,3 +29,10 @@ coverage/
 test-results/
 playwright-report/
 blob-report/
+
+# Terraform state & provider cache
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.example
