@@ -12,3 +12,4 @@
 - [Track 4: Identity Service & API Gateway](./tracks/track4_identity_gateway_20261204/index.md)
 - [Track 5: Catalog Service](./tracks/track5_catalog_service_20261204/index.md)
 - [Track 6: Cart & Inventory Services](./tracks/track6_cart_inventory_20261204/index.md)
+- [Track 7: Order Service & Orchestrated Saga](./tracks/track7_order_saga_20261205/index.md)

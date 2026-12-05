@@ -1,0 +1,12 @@
+package com.commerceadda.order.domain;
+
+public enum SagaStep {
+    ORDER_CREATED,
+    INVENTORY_RESERVATION,
+    PAYMENT_EXECUTION,
+    PAYMENT_RECONCILIATION,
+    ORDER_CONFIRMATION,
+    COMPENSATION_RELEASE,
+    COMPLETED,
+    FAILED_CANCELLED
+}
