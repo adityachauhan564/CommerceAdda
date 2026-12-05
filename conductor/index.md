@@ -19,3 +19,4 @@
 - [Track 11: CommerceAdda React Frontend](./tracks/track11_frontend_20261205/index.md)
 - [Track 12: Reliability & Production Readiness](./tracks/track12_reliability_20261205/index.md)
 - [Track 13: AWS Deployment Preparation](./tracks/track13_aws_deployment_20261205/index.md)
+- [Track 14: Principal Engineer Architecture & Quality Review](./tracks/track14_principal_review_20261205/index.md)
