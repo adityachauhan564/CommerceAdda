@@ -1,0 +1,14 @@
+aws_region             = "ap-south-1"
+environment            = "prod"
+domain_name            = ""
+route53_zone_id        = ""
+enable_https           = false
+rds_instance_class     = "db.t4g.medium"
+rds_multi_az           = true
+elasticache_node_type  = "cache.t4g.small"
+elasticache_num_nodes  = 2
+msk_instance_type      = "kafka.t3.small"
+# Provide real secret values securely via TF_VAR_* or encrypted tfvars outside Git:
+# rds_master_password  = "..."
+# jwt_signing_secret   = "..."
+# payment_webhook_secret = "..."

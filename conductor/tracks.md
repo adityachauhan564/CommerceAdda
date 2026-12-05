@@ -36,5 +36,7 @@
 - [x] **Track 12: Reliability & Production Readiness (Phase 12)**
   - Path: `./tracks/track12_reliability_20261205/`
   - Branch: `feat/track-12-reliability`
-- [ ] **Track 13: AWS Deployment Preparation (Phase 13)**
+- [x] **Track 13: AWS Deployment Preparation (Phase 13)**
+  - Path: `./tracks/track13_aws_deployment_20261205/`
+  - Branch: `feat/track-13-aws-deployment`
 - [ ] **Track 14: Principal Engineer Review**

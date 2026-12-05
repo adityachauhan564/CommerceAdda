@@ -1,0 +1,28 @@
+# Git & OS
+.git
+.gitignore
+.DS_Store
+Thumbs.db
+
+# Node / Frontend build caches
+node_modules
+**/node_modules
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+frontend/.vite
+
+# Maven target & logs
+**/target
+*.log
+hs_err_pid*
+
+# Local secrets & docs
+.env
+.env.*
+*.pem
+*.key
+docs
+conductor
+scripts
+infrastructure/terraform
