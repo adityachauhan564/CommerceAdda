@@ -60,3 +60,10 @@ Welcome to the **CommerceAdda** architecture and engineering documentation hub. 
 | :--- | :--- |
 | Cart & Inventory Architecture & Concurrency Guide | [cart-and-inventory.md](./cart-and-inventory.md) |
 | Cart & Inventory API Contracts (`v1`) | [cart-inventory-api.md](../contracts/openapi/cart-inventory-api.md) |
+
+## Phase 7 Order Service & Orchestrated Saga
+
+| Deliverable | Document |
+| :--- | :--- |
+| Order Service, Snapshots & Orchestrated Saga Guide | [order-saga.md](./order-saga.md) |
+| Order Service API Contract (`v1`) | [order-api.md](../contracts/openapi/order-api.md) |

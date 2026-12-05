@@ -23,3 +23,23 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change_me_local_dev_secret_key_at_least_32_bytes_long}
+  clients:
+    catalog-url: ${CATALOG_SERVICE_URL:http://localhost:8082}
+    cart-url: ${CART_SERVICE_URL:http://localhost:8083}
+    inventory-url: ${INVENTORY_SERVICE_URL:http://localhost:8084}
+    identity-url: ${IDENTITY_SERVICE_URL:http://localhost:8081}
+    payment-url: ${PAYMENT_SERVICE_URL:http://localhost:8086}
+    connect-timeout-ms: ${HTTP_CLIENT_CONNECT_TIMEOUT_MS:2000}
+    read-timeout-ms: ${HTTP_CLIENT_READ_TIMEOUT_MS:3000}
+  order:
+    tax-rate: ${ORDER_TAX_RATE:0.18}
+    free-shipping-threshold: ${ORDER_FREE_SHIPPING_THRESHOLD:999.00}
+    flat-shipping-fee: ${ORDER_FLAT_SHIPPING_FEE:49.00}
+    idempotency-ttl-hours: ${ORDER_IDEMPOTENCY_TTL_HOURS:24}
+    saga-recovery-delay-seconds: ${ORDER_SAGA_RECOVERY_DELAY_SECONDS:30}
+    saga-recovery-interval-ms: ${ORDER_SAGA_RECOVERY_INTERVAL_MS:30000}
+    saga-max-retries: ${ORDER_SAGA_MAX_RETRIES:10}
