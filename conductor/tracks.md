@@ -27,7 +27,9 @@
 - [x] **Track 9: Kafka Event-Driven Architecture (Phase 9)**
   - Path: `./tracks/track9_kafka_events_20261205/`
   - Branch: `feat/track-9-kafka-events`
-- [ ] **Track 10: Notification Service (Phase 10)**
+- [x] **Track 10: Notification Service (Phase 10)**
+  - Path: `./tracks/track10_notification_service_20261205/`
+  - Branch: `feat/track-10-notification-service`
 - [ ] **Track 11: CommerceAdda React Frontend (Phase 11)**
 - [ ] **Track 12: Reliability & Production Readiness (Phase 12)**
 - [ ] **Track 13: AWS Deployment Preparation (Phase 13)**
