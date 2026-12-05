@@ -67,3 +67,10 @@ Welcome to the **CommerceAdda** architecture and engineering documentation hub. 
 | :--- | :--- |
 | Order Service, Snapshots & Orchestrated Saga Guide | [order-saga.md](./order-saga.md) |
 | Order Service API Contract (`v1`) | [order-api.md](../contracts/openapi/order-api.md) |
+
+## Phase 8 Payment Service
+
+| Deliverable | Document |
+| :--- | :--- |
+| Payment Service Architecture, Webhooks & Reconciliation | [payment-service.md](./payment-service.md) |
+| Payment Service API Contract (`v1`) | [payment-api.md](../contracts/openapi/payment-api.md) |
