@@ -27,6 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -38,6 +39,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @Testcontainers(disabledWithoutDocker = true)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class PaymentKafkaIntegrationTest {
 
     @Container
@@ -91,7 +93,8 @@ class PaymentKafkaIntegrationTest {
         awaitCondition(Duration.ofSeconds(15), () ->
                 paymentRepository.findByOrderId(orderId)
                         .map(p -> p.getStatus() == PaymentStatus.SUCCEEDED)
-                        .orElse(false));
+                        .orElse(false)
+                        && processedEventRepository.existsById(eventId));
         assertThat(processedEventRepository.existsById(eventId)).isTrue();
 
         List<ConsumerRecord<String, String>> succeeded =
