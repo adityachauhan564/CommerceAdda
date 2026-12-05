@@ -14,6 +14,24 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: notification-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      auto-startup: ${KAFKA_ENABLED:false}
+      ack-mode: record
 
 management:
   endpoints:
@@ -23,3 +41,15 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change_me_local_dev_secret_key_at_least_32_bytes_long}
+  notification:
+    from-address: ${NOTIFICATION_FROM_ADDRESS:no-reply@commerceadda.dev}
+    simulate-email-failure: false
+  kafka:
+    enabled: ${KAFKA_ENABLED:false}
+    retry-initial-interval-ms: ${KAFKA_RETRY_INITIAL_MS:200}
+    retry-max-interval-ms: ${KAFKA_RETRY_MAX_MS:2000}
+    retry-max-attempts: ${KAFKA_RETRY_MAX_ATTEMPTS:3}

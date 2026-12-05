@@ -80,3 +80,10 @@ Welcome to the **CommerceAdda** architecture and engineering documentation hub. 
 | Deliverable | Document |
 | :--- | :--- |
 | Kafka Topics, Outbox Relay, Idempotency & DLQ Architecture | [kafka-architecture.md](./kafka-architecture.md) |
+
+## Phase 10 Notification Service
+
+| Deliverable | Document |
+| :--- | :--- |
+| Notification Service Architecture, Isolation & Email Adapter | [notification-service.md](./notification-service.md) |
+| Notification Service API Contract (`v1`) | [notification-api.md](../contracts/openapi/notification-api.md) |
