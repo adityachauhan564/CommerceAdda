@@ -74,3 +74,9 @@ Welcome to the **CommerceAdda** architecture and engineering documentation hub. 
 | :--- | :--- |
 | Payment Service Architecture, Webhooks & Reconciliation | [payment-service.md](./payment-service.md) |
 | Payment Service API Contract (`v1`) | [payment-api.md](../contracts/openapi/payment-api.md) |
+
+## Phase 9 Kafka Event-Driven Architecture
+
+| Deliverable | Document |
+| :--- | :--- |
+| Kafka Topics, Outbox Relay, Idempotency & DLQ Architecture | [kafka-architecture.md](./kafka-architecture.md) |

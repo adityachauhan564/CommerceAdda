@@ -14,6 +14,24 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: payment-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      auto-startup: ${KAFKA_ENABLED:false}
+      ack-mode: record
 
 management:
   endpoints:
@@ -32,3 +50,12 @@ app:
     reconciliation-delay-seconds: ${PAYMENT_RECONCILIATION_DELAY_SECONDS:30}
     reconciliation-interval-ms: ${PAYMENT_RECONCILIATION_INTERVAL_MS:30000}
     max-reconciliation-attempts: ${PAYMENT_MAX_RECONCILIATION_ATTEMPTS:10}
+  kafka:
+    enabled: ${KAFKA_ENABLED:false}
+    outbox-poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:1000}
+    outbox-batch-size: ${OUTBOX_BATCH_SIZE:50}
+    send-timeout-ms: ${KAFKA_SEND_TIMEOUT_MS:5000}
+    max-outbox-attempts: ${OUTBOX_MAX_ATTEMPTS:10}
+    retry-initial-interval-ms: ${KAFKA_RETRY_INITIAL_MS:200}
+    retry-max-interval-ms: ${KAFKA_RETRY_MAX_MS:2000}
+    retry-max-attempts: ${KAFKA_RETRY_MAX_ATTEMPTS:3}

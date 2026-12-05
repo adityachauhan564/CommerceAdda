@@ -1,5 +1,8 @@
 package com.commerceadda.order.service;
 
+import com.commerceadda.contracts.events.EventTypes;
+import com.commerceadda.contracts.events.MarketplaceEvents.OrderCreatedPayload;
+import com.commerceadda.contracts.events.MarketplaceEvents.OrderLineItemPayload;
 import com.commerceadda.order.client.CartClient;
 import com.commerceadda.order.client.CartClient.CartItemSnapshot;
 import com.commerceadda.order.client.CartClient.CartSnapshot;
@@ -485,8 +488,18 @@ public class OrderService {
                 saga.setRetryCount(0);
                 sagaRepository.save(saga);
 
-                viewMapper.appendOutboxEvent(orderId, "order.created", correlationId,
-                        Map.of("orderId", orderId, "userId", userId, "totalAmount", pricing.totalAmount()));
+                List<OrderLineItemPayload> itemPayloads = allItems.stream()
+                        .map(i -> new OrderLineItemPayload(
+                                i.getProductId(),
+                                i.getSellerId(),
+                                i.getSku(),
+                                i.getTitle(),
+                                i.getQuantity(),
+                                i.getUnitPrice()))
+                        .toList();
+                viewMapper.appendOutboxEvent(orderId, EventTypes.ORDER_CREATED, correlationId,
+                        new OrderCreatedPayload(orderId, userId, orderNumber,
+                                pricing.totalAmount(), pricing.currency(), itemPayloads));
 
                 IdempotencyKeyEntity idemp = new IdempotencyKeyEntity();
                 idemp.setId(UUID.randomUUID());

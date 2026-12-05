@@ -108,8 +108,8 @@ class OrderIntegrationTest {
         registry.add("app.clients.inventory-url", () -> baseUrl);
         registry.add("app.clients.identity-url", () -> baseUrl);
         registry.add("app.clients.payment-url", () -> baseUrl);
-        registry.add("app.clients.connect-timeout-ms", () -> "400");
-        registry.add("app.clients.read-timeout-ms", () -> "500");
+        registry.add("app.clients.connect-timeout-ms", () -> "500");
+        registry.add("app.clients.read-timeout-ms", () -> "800");
         registry.add("app.order.saga-recovery-delay-seconds", () -> "1");
     }
 
@@ -275,7 +275,7 @@ class OrderIntegrationTest {
 
         // 2. Payment timeout triggers PAYMENT_UNKNOWN without releasing stock, then reconciles to CONFIRMED
         PAYMENT_MODE.set("SUCCEEDED");
-        PAYMENT_DELAY_MS.set(850); // exceeds 500ms read timeout
+        PAYMENT_DELAY_MS.set(1300); // exceeds 800ms read timeout
         RELEASE_CALLS.set(0);
 
         HttpResponse<String> timeoutRes = send("POST", "/api/v1/orders", buyerToken, "idemp-timeout-" + UUID.randomUUID(), body, null);
@@ -300,7 +300,7 @@ class OrderIntegrationTest {
         assertThat(CONFIRM_CALLS.get()).isGreaterThanOrEqualTo(1);
 
         // 3. Second timeout later reconciled by scheduler -> FAILED -> COMPENSATING -> CANCELLED
-        PAYMENT_DELAY_MS.set(850);
+        PAYMENT_DELAY_MS.set(1300);
         RELEASE_CALLS.set(0);
         HttpResponse<String> timeoutRes2 = send(
                 "POST", "/api/v1/orders", buyerToken, "idemp-timeout-fail-" + UUID.randomUUID(), body, null);

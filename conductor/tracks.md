@@ -24,7 +24,9 @@
 - [x] **Track 8: Payment Service (Phase 8)**
   - Path: `./tracks/track8_payment_service_20261205/`
   - Branch: `feat/track-8-payment-service`
-- [ ] **Track 9: Kafka Event-Driven Architecture (Phase 9)**
+- [x] **Track 9: Kafka Event-Driven Architecture (Phase 9)**
+  - Path: `./tracks/track9_kafka_events_20261205/`
+  - Branch: `feat/track-9-kafka-events`
 - [ ] **Track 10: Notification Service (Phase 10)**
 - [ ] **Track 11: CommerceAdda React Frontend (Phase 11)**
 - [ ] **Track 12: Reliability & Production Readiness (Phase 12)**

@@ -1,5 +1,8 @@
 package com.commerceadda.order.service;
 
+import com.commerceadda.contracts.events.EventTypes;
+import com.commerceadda.contracts.events.MarketplaceEvents.OrderCancelledPayload;
+import com.commerceadda.contracts.events.MarketplaceEvents.OrderConfirmedPayload;
 import com.commerceadda.order.client.InventoryClient;
 import com.commerceadda.order.client.InventoryClient.ReservationLine;
 import com.commerceadda.order.client.InventoryClient.ReservationResult;
@@ -233,10 +236,10 @@ public class OrderSagaOrchestrator {
         saga.setNextRetryAt(null);
         sagaRepository.save(saga);
 
-        viewMapper.appendOutboxEvent(orderId, "inventory.rejected", correlationId,
+        viewMapper.appendOutboxEvent(orderId, EventTypes.INVENTORY_REJECTED, correlationId,
                 Map.of("orderId", orderId, "reason", reason));
-        viewMapper.appendOutboxEvent(orderId, "order.cancelled", correlationId,
-                Map.of("orderId", orderId, "reason", reason));
+        viewMapper.appendOutboxEvent(orderId, EventTypes.ORDER_CANCELLED, correlationId,
+                new OrderCancelledPayload(orderId, order.getUserId(), order.getOrderNumber(), reason));
     }
 
     private void markInventoryReservedAndPaymentPending(UUID orderId, UUID actorId, String correlationId) {
@@ -300,8 +303,9 @@ public class OrderSagaOrchestrator {
 
         viewMapper.appendOutboxEvent(orderId, "payment.succeeded", correlationId,
                 Map.of("orderId", orderId, "paymentReference", paymentReference != null ? paymentReference : ""));
-        viewMapper.appendOutboxEvent(orderId, "order.confirmed", correlationId,
-                Map.of("orderId", orderId, "userId", order.getUserId()));
+        viewMapper.appendOutboxEvent(orderId, EventTypes.ORDER_CONFIRMED, correlationId,
+                new OrderConfirmedPayload(orderId, order.getUserId(), order.getOrderNumber(),
+                        order.getTotalAmount(), order.getCurrency()));
     }
 
     private void markCompensatingPaymentFailed(UUID orderId, UUID actorId, String correlationId, String reason) {

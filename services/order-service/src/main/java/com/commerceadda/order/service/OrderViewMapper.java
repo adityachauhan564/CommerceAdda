@@ -1,5 +1,6 @@
 package com.commerceadda.order.service;
 
+import com.commerceadda.contracts.events.KafkaTopics;
 import com.commerceadda.order.domain.OrderEntity;
 import com.commerceadda.order.domain.OrderItemEntity;
 import com.commerceadda.order.domain.OrderStatusHistoryEntity;
@@ -171,6 +172,8 @@ public class OrderViewMapper {
         event.setAggregateType("ORDER");
         event.setAggregateId(aggregateId);
         event.setEventType(eventType);
+        event.setTopic(KafkaTopics.topicForEventType(eventType));
+        event.setPartitionKey(aggregateId.toString());
         event.setCorrelationId(correlationId);
         event.setStatus(OutboxStatus.PENDING);
         try {

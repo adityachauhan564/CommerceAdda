@@ -32,7 +32,7 @@ jobs:
       - name: Warm Surefire provider and module dependencies sequentially
         if: steps.m2-cache.outputs.cache-hit != 'true'
         run: |
-          mvn -B -f contracts/common-events/pom.xml -Daether.connector.http.retryCount=5 test
+          mvn -B -f contracts/common-events/pom.xml -Daether.connector.http.retryCount=5 install -DskipTests
           for module in services/*; do
             echo "=== Warming Maven cache for $module ==="
             for attempt in 1 2 3; do
@@ -79,8 +79,9 @@ jobs:
           restore-keys: |
             m2-v2-${{ runner.os }}-
       - name: Run Maven test
-        working-directory: ${{ matrix.module }}
-        run: mvn -B -o test
+        run: |
+          mvn -B -o -f contracts/common-events/pom.xml install -DskipTests
+          mvn -B -o -f "${{ matrix.module }}/pom.xml" test
 
   frontend:
     name: Frontend Lint, Test & Build
