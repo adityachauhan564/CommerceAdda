@@ -87,3 +87,9 @@ Welcome to the **CommerceAdda** architecture and engineering documentation hub. 
 | :--- | :--- |
 | Notification Service Architecture, Isolation & Email Adapter | [notification-service.md](./notification-service.md) |
 | Notification Service API Contract (`v1`) | [notification-api.md](../contracts/openapi/notification-api.md) |
+
+## Phase 11 CommerceAdda React Frontend
+
+| Deliverable | Document |
+| :--- | :--- |
+| Multi-Portal Frontend Architecture, Auth & Design Token Guide | [frontend-guide.md](./frontend-guide.md) |

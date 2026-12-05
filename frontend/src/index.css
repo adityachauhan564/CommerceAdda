@@ -3,40 +3,90 @@
 @tailwind utilities;
 
 :root {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --background: 210 40% 98%;
-  --foreground: 222 47% 11%;
+  --foreground: 221 38% 15%;
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
+  --card-foreground: 221 38% 15%;
+  --elevated: 0 0% 100%;
+  --navy: 220 43% 11%;
   --primary: 243 75% 59%;
+  --primary-hover: 245 58% 51%;
   --primary-foreground: 0 0% 100%;
   --secondary: 210 40% 94%;
-  --secondary-foreground: 222 47% 11%;
+  --secondary-foreground: 221 38% 15%;
+  --accent: 192 91% 36%;
+  --accent-foreground: 0 0% 100%;
+  --promotion: 38 92% 50%;
+  --promotion-foreground: 220 43% 11%;
   --muted: 210 40% 94%;
-  --muted-foreground: 215 16% 42%;
-  --destructive: 0 84% 60%;
+  --muted-foreground: 215 16% 47%;
+  --subtle-foreground: 215 20% 65%;
+  --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
-  --border: 214 32% 88%;
+  --success: 142 71% 35%;
+  --success-foreground: 0 0% 100%;
+  --warning: 38 92% 45%;
+  --warning-foreground: 0 0% 100%;
+  --border: 214 32% 91%;
   --radius: 0.625rem;
 }
 
 .dark {
-  --background: 222 47% 7%;
+  --background: 220 49% 8%;
   --foreground: 210 40% 98%;
-  --card: 222 47% 10%;
+  --card: 219 46% 12%;
   --card-foreground: 210 40% 98%;
-  --primary: 239 84% 67%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 217 33% 16%;
+  --elevated: 218 42% 15%;
+  --navy: 210 40% 98%;
+  --primary: 234 89% 74%;
+  --primary-hover: 239 84% 67%;
+  --primary-foreground: 220 49% 8%;
+  --secondary: 218 42% 15%;
   --secondary-foreground: 210 40% 98%;
-  --muted: 217 33% 16%;
-  --muted-foreground: 215 20% 68%;
-  --destructive: 0 72% 51%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 217 33% 20%;
+  --accent: 187 86% 53%;
+  --accent-foreground: 220 49% 8%;
+  --promotion: 43 96% 56%;
+  --promotion-foreground: 220 49% 8%;
+  --muted: 218 42% 15%;
+  --muted-foreground: 215 24% 71%;
+  --subtle-foreground: 215 20% 65%;
+  --destructive: 0 72% 58%;
+  --destructive-foreground: 210 40% 98%;
+  --success: 142 70% 45%;
+  --success-foreground: 220 49% 8%;
+  --warning: 38 92% 55%;
+  --warning-foreground: 220 49% 8%;
+  --border: 216 32% 22%;
 }
 
-body {
-  background-color: hsl(var(--background));
-  color: hsl(var(--foreground));
-  font-family: Inter, system-ui, -apple-system, sans-serif;
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

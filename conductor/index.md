@@ -16,3 +16,4 @@
 - [Track 8: Payment Service](./tracks/track8_payment_service_20261205/index.md)
 - [Track 9: Kafka Event-Driven Architecture](./tracks/track9_kafka_events_20261205/index.md)
 - [Track 10: Notification Service](./tracks/track10_notification_service_20261205/index.md)
+- [Track 11: CommerceAdda React Frontend](./tracks/track11_frontend_20261205/index.md)
